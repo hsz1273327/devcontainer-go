@@ -1,6 +1,6 @@
 # devcontainer-go
 
-[![CI](https://github.com/hsz1273327/devcontainer-go/actions/workflows/ci.yml/badge.svg)](https://github.com/hsz1273327/devcontainer-go/actions/workflows/ci.yml)
+[![Verify Image](https://github.com/hsz1273327/devcontainer-go/actions/workflows/verify.yml/badge.svg)](https://github.com/hsz1273327/devcontainer-go/actions/workflows/verify.yml)
 [![Release](https://github.com/hsz1273327/devcontainer-go/actions/workflows/release.yml/badge.svg)](https://github.com/hsz1273327/devcontainer-go/actions/workflows/release.yml)
 
 **English** | [简体中文](#简体中文)
@@ -28,7 +28,7 @@ Published to `ghcr.io/hsz1273327/devcontainer-go` on tags matching `go<major>.<m
 
 | Trigger | Published Tags (example: `go1.25-v0.1.0`) |
 | :--- | :--- |
-| Push / PR to `main` | CI build & smoke test only (no push) |
+| Push / PR to `main` | Build & smoke verification only (no push) |
 | Push tag `go1.25-v0.1.0` | `go1.25-v0.1.0`, `go1.25`, `latest` |
 
 Pin the full version tag in project `.devcontainer/devcontainer.json` files:
@@ -125,7 +125,7 @@ git push origin go1.25-v0.1.0
 
 | 触发条件 | 推送标签示例（以 `go1.25-v0.1.0` 为例） |
 | :--- | :--- |
-| Push / PR 到 `main` | 仅本地构建与冒烟测试，不推送远端 |
+| Push / PR 到 `main` | 仅本地构建与冒烟验证，不推送远端 |
 | Push Tag `go1.25-v0.1.0` | `go1.25-v0.1.0`、`go1.25`、`latest` |
 
 建议在业务项目的 `.devcontainer/devcontainer.json` 中锁定完整版本标签：
