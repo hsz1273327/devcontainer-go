@@ -28,11 +28,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name || github.ref }}
 
       - name: Parse release tag metadata
         id: meta
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
+          TAG="${{ inputs.tag || github.event.release.tag_name || github.ref_name }}"
           if [[ ! "${TAG}" =~ ^go([0-9]+\.[0-9]+)-v[0-9]+\.[0-9]+\.[0-9]+.*$ ]]; then
             echo "ERROR: Tag '${TAG}' must match pattern go<major>.<minor>-v<semver> (e.g. go1.25-v0.1.0)" >&2
             exit 1
@@ -81,6 +83,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name || github.ref }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
