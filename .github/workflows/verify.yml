@@ -1,0 +1,54 @@
+name: Verify Image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image locally
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: devcontainer-go:verify
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run smoke tests (default container)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/test:/test:ro" \
+            devcontainer-go:verify \
+            bash /test/smoke.sh
+
+      - name: Run smoke tests with empty named cache volumes
+        run: |
+          docker volume create verify-go-modcache
+          docker volume create verify-go-buildcache
+          docker volume create verify-go-lintcache
+          docker run --rm \
+            -v "${{ github.workspace }}/test:/test:ro" \
+            -v verify-go-modcache:/go/pkg/mod \
+            -v verify-go-buildcache:/cache/go-build \
+            -v verify-go-lintcache:/cache/golangci-lint \
+            devcontainer-go:verify \
+            bash /test/smoke.sh
+
+      - name: Clean up test volumes
+        if: always()
+        run: |
+          docker volume rm -f verify-go-modcache verify-go-buildcache verify-go-lintcache || true

@@ -1,0 +1,119 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "go*-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and push (e.g. go1.25-v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: [invalid URL]
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    outputs:
+      full_tag: ${{ steps.meta.outputs.full_tag }}
+      go_version: ${{ steps.meta.outputs.go_version }}
+      go_tag: ${{ steps.meta.outputs.go_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Parse release tag metadata
+        id: meta
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          if [[ ! "${TAG}" =~ ^go([0-9]+\.[0-9]+)-v[0-9]+\.[0-9]+\.[0-9]+.*$ ]]; then
+            echo "ERROR: Tag '${TAG}' must match pattern go<major>.<minor>-v<semver> (e.g. go1.25-v0.1.0)" >&2
+            exit 1
+          fi
+          GO_VERSION="${BASH_REMATCH[1]}"
+          echo "full_tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "go_version=${GO_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "go_tag=go${GO_VERSION}" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build native image for smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          build-args: |
+            GO_VERSION=${{ steps.meta.outputs.go_version }}
+          tags: devcontainer-go:release-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run smoke tests
+        run: |
+          docker volume create rel-go-modcache
+          docker volume create rel-go-buildcache
+          docker volume create rel-go-lintcache
+          docker run --rm \
+            -e "EXPECTED_GO_MINOR=${{ steps.meta.outputs.go_version }}" \
+            -v "${{ github.workspace }}/test:/test:ro" \
+            -v rel-go-modcache:/go/pkg/mod \
+            -v rel-go-buildcache:/cache/go-build \
+            -v rel-go-lintcache:/cache/golangci-lint \
+            devcontainer-go:release-test \
+            bash /test/smoke.sh
+
+      - name: Clean up test volumes
+        if: always()
+        run: |
+          docker volume rm -f rel-go-modcache rel-go-buildcache rel-go-lintcache || true
+
+  release:
+    needs: smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ [invalid URL] }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push multi-arch image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            GO_VERSION=${{ needs.smoke-test.outputs.go_version }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.smoke-test.outputs.full_tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.smoke-test.outputs.go_tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify multi-arch manifest
+        run: |
+          MANIFEST="$(docker buildx imagetools inspect "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.smoke-test.outputs.full_tag }}")"
+          echo "${MANIFEST}"
+          echo "${MANIFEST}" | grep -q "linux/amd64"
+          echo "${MANIFEST}" | grep -q "linux/arm64"
