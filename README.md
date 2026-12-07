@@ -24,12 +24,12 @@ Standardized, lightweight, reproducible multi-architecture (`linux/amd64`, `linu
 
 ## Image Tags & Mirror Pulls
 
-Published to `ghcr.io/hsz1273327/devcontainer-go` on tags matching `go<major>.<minor>-v<semver>`:
+Published to `ghcr.io/hsz1273327/devcontainer-go` when a GitHub Release with a tag matching `go<major>.<minor>-v<semver>` is published:
 
 | Trigger | Published Tags (example: `go1.25-v0.1.0`) |
 | :--- | :--- |
 | Push / PR to `main` | Build & smoke verification only (no push) |
-| Push tag `go1.25-v0.1.0` | `go1.25-v0.1.0`, `go1.25`, `latest` |
+| Publish GitHub Release `go1.25-v0.1.0` | `go1.25-v0.1.0`, `go1.25`, `latest` |
 
 Pin the full version tag in project `.devcontainer/devcontainer.json` files:
 
@@ -95,9 +95,10 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ## Cutting a Release
 
+Create and publish a GitHub Release with a tag matching `go<major>.<minor>-v<semver>` (for example `go1.25-v0.1.0`), or trigger the `Release` workflow manually via `workflow_dispatch`:
+
 ```bash
-git tag go1.25-v0.1.0
-git push origin go1.25-v0.1.0
+gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 ```
 
 ---
@@ -121,12 +122,12 @@ git push origin go1.25-v0.1.0
 
 ### 镜像标签与镜像源拉取
 
-推送匹配 `go<major>.<minor>-v<semver>` 的 Git Tag 时，GitHub Actions 会自动执行冒烟验证并发布多架构镜像到 `ghcr.io/hsz1273327/devcontainer-go`：
+发布标签格式为 `go<major>.<minor>-v<semver>` 的 GitHub Release 时，GitHub Actions 会自动执行冒烟验证并发布多架构镜像到 `ghcr.io/hsz1273327/devcontainer-go`：
 
 | 触发条件 | 推送标签示例（以 `go1.25-v0.1.0` 为例） |
 | :--- | :--- |
 | Push / PR 到 `main` | 仅本地构建与冒烟验证，不推送远端 |
-| Push Tag `go1.25-v0.1.0` | `go1.25-v0.1.0`、`go1.25`、`latest` |
+| 发布 GitHub Release `go1.25-v0.1.0` | `go1.25-v0.1.0`、`go1.25`、`latest` |
 
 建议在业务项目的 `.devcontainer/devcontainer.json` 中锁定完整版本标签：
 
@@ -192,7 +193,8 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ### 发布新版本
 
+在 GitHub 仓库创建并发布标签格式为 `go<major>.<minor>-v<semver>`（如 `go1.25-v0.1.0`）的 Release，或通过 `workflow_dispatch` 手动触发 `Release` 工作流：
+
 ```bash
-git tag go1.25-v0.1.0
-git push origin go1.25-v0.1.0
+gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 ```
