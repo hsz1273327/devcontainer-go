@@ -1,6 +1,6 @@
 {
   "name": "Go Dev Container",
-  "image": "ghcr.io/hsz1273327/devcontainer-go:go1.25-v0.1.0",
+  "image": "ghcr.io/hsz1273327/devcontainer-go:go1.25-v0.1.1",
   "remoteUser": "dev",
   "mounts": [
     "source=devcontainer-go-modcache,target=/go/pkg/mod,type=volume",

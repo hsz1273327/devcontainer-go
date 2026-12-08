@@ -28,20 +28,20 @@ Standardized, lightweight, reproducible multi-architecture (`linux/amd64`, `linu
 
 Published to `ghcr.io/hsz1273327/devcontainer-go` when a GitHub Release with a tag matching `go<major>.<minor>-v<semver>` is published:
 
-| Trigger | Published Tags (example: `go1.25-v0.1.0`) |
+| Trigger | Published Tags (example: `go1.25-v0.1.1`) |
 | :--- | :--- |
 | Push / PR to `main` | Build & smoke verification only (no push) |
-| Publish GitHub Release `go1.25-v0.1.0` | `go1.25-v0.1.0`, `go1.25`, `latest` |
+| Publish GitHub Release `go1.25-v0.1.1` | `go1.25-v0.1.1`, `go1.25`, `latest` |
 
 Pin the full version tag in project `.devcontainer/devcontainer.json` files:
 
 ```bash
 # Official GHCR
-docker pull ghcr.io/hsz1273327/devcontainer-go:go1.25-v0.1.0
+docker pull ghcr.io/hsz1273327/devcontainer-go:go1.25-v0.1.1
 
 # Mirror registry examples (for mainland China / low-proxy-traffic pulls)
-docker pull ghcr.nju.edu.cn/hsz1273327/devcontainer-go:go1.25-v0.1.0
-docker pull ghcr.m.daocloud.io/hsz1273327/devcontainer-go:go1.25-v0.1.0
+docker pull ghcr.nju.edu.cn/hsz1273327/devcontainer-go:go1.25-v0.1.1
+docker pull ghcr.m.daocloud.io/hsz1273327/devcontainer-go:go1.25-v0.1.1
 ```
 
 ## Build Arguments
@@ -95,11 +95,11 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ## Cutting a Release
 
-Create and publish a GitHub Release on the GitHub Web UI with a tag matching `go<major>.<minor>-v<semver>` (for example `go1.25-v0.1.0`), trigger the `Release` workflow manually via `workflow_dispatch`, or run `gh` on the host (not inside the Dev Container):
+Create and publish a GitHub Release on the GitHub Web UI with a tag matching `go<major>.<minor>-v<semver>` (for example `go1.25-v0.1.1`), trigger the `Release` workflow manually via `workflow_dispatch`, or run `gh` on the host (not inside the Dev Container):
 
 ```bash
 # Run on the host (gh is intentionally not preinstalled in the Dev Container)
-gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
+gh release create go1.25-v0.1.1 --title "go1.25-v0.1.1" --generate-notes
 ```
 
 ---
@@ -127,20 +127,20 @@ gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 
 发布标签格式为 `go<major>.<minor>-v<semver>` 的 GitHub Release 时，GitHub Actions 会自动执行冒烟验证并发布多架构镜像到 `ghcr.io/hsz1273327/devcontainer-go`：
 
-| 触发条件 | 推送标签示例（以 `go1.25-v0.1.0` 为例） |
+| 触发条件 | 推送标签示例（以 `go1.25-v0.1.1` 为例） |
 | :--- | :--- |
 | Push / PR 到 `main` | 仅本地构建与冒烟验证，不推送远端 |
-| 发布 GitHub Release `go1.25-v0.1.0` | `go1.25-v0.1.0`、`go1.25`、`latest` |
+| 发布 GitHub Release `go1.25-v0.1.1` | `go1.25-v0.1.1`、`go1.25`、`latest` |
 
 建议在业务项目的 `.devcontainer/devcontainer.json` 中锁定完整版本标签：
 
 ```bash
 # 官方 GHCR
-docker pull ghcr.io/hsz1273327/devcontainer-go:go1.25-v0.1.0
+docker pull ghcr.io/hsz1273327/devcontainer-go:go1.25-v0.1.1
 
 # 镜像加速地址示例（减少代理流量消耗）
-docker pull ghcr.nju.edu.cn/hsz1273327/devcontainer-go:go1.25-v0.1.0
-docker pull ghcr.m.daocloud.io/hsz1273327/devcontainer-go:go1.25-v0.1.0
+docker pull ghcr.nju.edu.cn/hsz1273327/devcontainer-go:go1.25-v0.1.1
+docker pull ghcr.m.daocloud.io/hsz1273327/devcontainer-go:go1.25-v0.1.1
 ```
 
 ### 构建参数说明
@@ -194,9 +194,9 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ### 发布新版本
 
-在 GitHub 网页端创建并发布标签格式为 `go<major>.<minor>-v<semver>`（如 `go1.25-v0.1.0`）的 Release、通过 `workflow_dispatch` 手动触发 `Release` 工作流，或在宿主机使用 `gh` 执行（Dev Container 镜像内不含 `gh`）：
+在 GitHub 网页端创建并发布标签格式为 `go<major>.<minor>-v<semver>`（如 `go1.25-v0.1.1`）的 Release、通过 `workflow_dispatch` 手动触发 `Release` 工作流，或在宿主机使用 `gh` 执行（Dev Container 镜像内不含 `gh`）：
 
 ```bash
 # 在宿主机执行（Dev Container 镜像内故意不预装 gh）
-gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
+gh release create go1.25-v0.1.1 --title "go1.25-v0.1.1" --generate-notes
 ```
