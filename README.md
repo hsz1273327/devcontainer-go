@@ -16,11 +16,13 @@ Standardized, lightweight, reproducible multi-architecture (`linux/amd64`, `linu
 | **Go Toolchain** | `go`, `gofmt`, `go vet` | `1.25.x` (`ARG GO_VERSION=1.25`) |
 | **Go Dev Tools** | `golangci-lint`, `gopls`, `dlv` | `2.15.0`, `v0.21.1`, `1.27.2` (installed in `/usr/local/bin`) |
 | **CGO / Race** | `gcc`, `libc6-dev`, `pkg-config`, `make` | Ready for `go test -race ./...` and CGO builds |
-| **Git & Forges** | `git`, `openssh-client`, `gh`, `tea` | `gh 2.106.1`, `tea 0.11.0`, global `safe.directory '*'` |
+| **Local Git** | `git`, `openssh-client` | Global `safe.directory '*'`; supports `-buildvcs`, VS Code Git, and `GOPRIVATE` |
 | **Search & CLI** | `ripgrep` (`rg`), `fd`, `jq`, `curl`, `unzip`, `bash` | Preinstalled for fast code search and scripting |
 | **User & Cache** | Non-root `dev` (`1000:1000`), passwordless `sudo` | Writable `GOMODCACHE=/go/pkg/mod`, `GOCACHE=/cache/go-build`, `GOLANGCI_LINT_CACHE=/cache/golangci-lint` |
 
 > **Why `/usr/local/bin`?** All preinstalled Go developer binaries (`golangci-lint`, `gopls`, `dlv`) live in `/usr/local/bin` rather than `/go/bin`, so mounting named volumes onto `/go` or `/go/pkg/mod` never shadows preinstalled tools.
+>
+> **Why no `gh` or `tea`?** Forge CLIs are intentionally kept out of language Dev Containers so platform API tokens stay isolated in the control plane (`workspace-mcp`) or external MCP servers. Perform forge operations (such as creating pull requests or releases) on the host, via the GitHub Web UI, or through the control plane / external MCP server rather than inside the Dev Container.
 
 ## Image Tags & Mirror Pulls
 
@@ -53,8 +55,6 @@ docker pull ghcr.m.daocloud.io/hsz1273327/devcontainer-go:go1.25-v0.1.0
 | `GOLANGCI_LINT_VERSION` | `2.15.0` | Pinned `golangci-lint` release version |
 | `GOPLS_VERSION` | `v0.21.1` | Pinned `gopls` version (Go 1.25 compatible) |
 | `DLV_VERSION` | `1.27.2` | Pinned Delve (`dlv`) release version |
-| `GH_VERSION` | `2.106.1` | Pinned GitHub CLI (`gh`) release version |
-| `TEA_VERSION` | `0.11.0` | Pinned Gitea CLI (`tea`) release version |
 | `USERNAME` / `USER_UID` / `USER_GID` | `dev` / `1000` / `1000` | Default non-root user configuration |
 
 ## Local Build & Smoke Test
@@ -95,9 +95,10 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ## Cutting a Release
 
-Create and publish a GitHub Release with a tag matching `go<major>.<minor>-v<semver>` (for example `go1.25-v0.1.0`), or trigger the `Release` workflow manually via `workflow_dispatch`:
+Create and publish a GitHub Release on the GitHub Web UI with a tag matching `go<major>.<minor>-v<semver>` (for example `go1.25-v0.1.0`), trigger the `Release` workflow manually via `workflow_dispatch`, or run `gh` on the host (not inside the Dev Container):
 
 ```bash
+# Run on the host (gh is intentionally not preinstalled in the Dev Container)
 gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 ```
 
@@ -114,11 +115,13 @@ gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 | **Go 工具链** | `go`、`gofmt`、`go vet` | `1.25.x`（通过 `ARG GO_VERSION=1.25` 参数化） |
 | **Go 开发工具** | `golangci-lint`、`gopls`、`dlv` | `2.15.0`、`v0.21.1`、`1.27.2`（统一安装至 `/usr/local/bin`） |
 | **CGO / Race 依赖** | `gcc`、`libc6-dev`、`pkg-config`、`make` | 开箱支持 `go test -race ./...` 与 CGO 编译 |
-| **Git 与仓库 CLI** | `git`、`openssh-client`、`gh`、`tea` | `gh 2.106.1`、`tea 0.11.0`，已预置全局 `safe.directory '*'` |
+| **本地 Git** | `git`、`openssh-client` | 已预置全局 `safe.directory '*'`，满足 `-buildvcs`、VS Code Git 与 `GOPRIVATE` 需求 |
 | **检索与脚本工具** | `ripgrep`（`rg`）、`fd`、`jq`、`curl`、`unzip`、`bash` | 满足代码搜索、接口调试与脚本自动化需求 |
 | **用户与缓存隔离** | 非 root 用户 `dev`（`1000:1000`），免密 `sudo` | 独立可写目录：`GOMODCACHE=/go/pkg/mod`、`GOCACHE=/cache/go-build`、`GOLANGCI_LINT_CACHE=/cache/golangci-lint` |
 
 > **路径隔离说明**：所有预装 Go 工具均放置在 `/usr/local/bin` 而非 `/go/bin`，业务项目挂载 `/go` 或 `/go/pkg/mod` 命名卷时不会覆盖预装工具。
+>
+> **关于不包含 `gh` / `tea`**：本镜像定位为纯粹的本地开发/编译/测试沙箱，不包含代码托管平台 CLI，以便将平台 Token 与远端仓库操作统一收敛在控制面（`workspace-mcp`）或外部 MCP 中，保持更小的镜像体积与更清晰的安全边界。涉及 PR、Release 等托管平台操作请在宿主机、GitHub 网页端或控制面/外部 MCP 中执行。
 
 ### 镜像标签与镜像源拉取
 
@@ -151,8 +154,6 @@ docker pull ghcr.m.daocloud.io/hsz1273327/devcontainer-go:go1.25-v0.1.0
 | `GOLANGCI_LINT_VERSION` | `2.15.0` | 锁定的 `golangci-lint` 版本 |
 | `GOPLS_VERSION` | `v0.21.1` | 锁定的 `gopls` 版本（兼容 Go 1.25） |
 | `DLV_VERSION` | `1.27.2` | 锁定的 Delve（`dlv`）版本 |
-| `GH_VERSION` | `2.106.1` | 锁定的 GitHub CLI（`gh`）版本 |
-| `TEA_VERSION` | `0.11.0` | 锁定的 Gitea CLI（`tea`）版本 |
 | `USERNAME` / `USER_UID` / `USER_GID` | `dev` / `1000` / `1000` | 默认非 root 用户配置 |
 
 ### 本地构建与冒烟测试
@@ -193,8 +194,9 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ### 发布新版本
 
-在 GitHub 仓库创建并发布标签格式为 `go<major>.<minor>-v<semver>`（如 `go1.25-v0.1.0`）的 Release，或通过 `workflow_dispatch` 手动触发 `Release` 工作流：
+在 GitHub 网页端创建并发布标签格式为 `go<major>.<minor>-v<semver>`（如 `go1.25-v0.1.0`）的 Release、通过 `workflow_dispatch` 手动触发 `Release` 工作流，或在宿主机使用 `gh` 执行（Dev Container 镜像内不含 `gh`）：
 
 ```bash
+# 在宿主机执行（Dev Container 镜像内故意不预装 gh）
 gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 ```

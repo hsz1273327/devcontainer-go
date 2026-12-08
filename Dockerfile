@@ -28,7 +28,7 @@ RUN set -eux; \
 FROM ${BASE_REGISTRY}/golang:${GO_VERSION}-bookworm
 
 LABEL org.opencontainers.image.source="https://github.com/hsz1273327/devcontainer-go" \
-      org.opencontainers.image.description="Multi-arch Go Dev Container image with golangci-lint, gopls, dlv, gh & tea for VS Code and workspace-mcp." \
+      org.opencontainers.image.description="Multi-arch Go Dev Container image with golangci-lint, gopls & dlv for VS Code and workspace-mcp." \
       org.opencontainers.image.licenses="MIT"
 
 ARG TARGETOS
@@ -36,8 +36,6 @@ ARG TARGETARCH
 ARG APT_MIRROR=""
 ARG GOLANGCI_LINT_VERSION=2.15.0
 ARG DLV_VERSION=1.27.2
-ARG GH_VERSION=2.106.1
-ARG TEA_VERSION=0.11.0
 ARG USERNAME=dev
 ARG USER_UID=1000
 ARG USER_GID=1000
@@ -70,17 +68,7 @@ RUN set -eux; \
     ln -sf /usr/bin/fdfind /usr/local/bin/fd; \
     rm -rf /var/lib/apt/lists/*
 
-# Layer 2: Repository CLIs (gh & tea) installed to /usr/local/bin
-RUN set -eux; \
-    curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_${TARGETOS}_${TARGETARCH}.tar.gz" -o /tmp/gh.tar.gz; \
-    mkdir -p /tmp/gh; \
-    tar -xzf /tmp/gh.tar.gz -C /tmp/gh; \
-    install -m 0755 "/tmp/gh/gh_${GH_VERSION}_${TARGETOS}_${TARGETARCH}/bin/gh" /usr/local/bin/gh; \
-    rm -rf /tmp/gh /tmp/gh.tar.gz; \
-    curl -fsSL "https://dl.gitea.com/tea/${TEA_VERSION}/tea-${TEA_VERSION}-${TARGETOS}-${TARGETARCH}" -o /usr/local/bin/tea; \
-    chmod 0755 /usr/local/bin/tea
-
-# Layer 3: Go developer tools (golangci-lint, dlv, gopls) installed to /usr/local/bin
+# Layer 2: Go developer tools (golangci-lint, dlv, gopls) installed to /usr/local/bin
 # Kept separate from GOPATH/bin so mounting /go or /go/pkg/mod never shadows preinstalled tools
 RUN set -eux; \
     curl -fsSL "https://github.com/golangci/golangci-lint/releases/download/v${GOLANGCI_LINT_VERSION}/golangci-lint-${GOLANGCI_LINT_VERSION}-${TARGETOS}-${TARGETARCH}.tar.gz" -o /tmp/golangci-lint.tar.gz; \
@@ -96,7 +84,7 @@ RUN set -eux; \
 
 COPY --from=gopls-builder /out/gopls /usr/local/bin/gopls
 
-# Layer 4: Non-root user, writable cache directories, and git safe.directory
+# Layer 3: Non-root user, writable cache directories, and git safe.directory
 ENV GOPATH=/go \
     GOMODCACHE=/go/pkg/mod \
     GOCACHE=/cache/go-build \

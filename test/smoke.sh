@@ -37,8 +37,6 @@ golangci-lint --version
 gopls version
 dlv version
 git --version
-gh --version
-tea --version
 rg --version
 fd --version
 jq --version
@@ -48,7 +46,7 @@ pkg-config --version
 curl --version | head -n 1
 
 echo "==> 3. Checking tool path isolation (/usr/local/bin)"
-for tool in golangci-lint gopls dlv gh tea fd; do
+for tool in golangci-lint gopls dlv fd; do
     TOOL_PATH="$(command -v "${tool}")"
     if [ "${TOOL_PATH}" != "/usr/local/bin/${tool}" ]; then
         echo "ERROR: Expected ${tool} at /usr/local/bin/${tool}, got ${TOOL_PATH}" >&2
