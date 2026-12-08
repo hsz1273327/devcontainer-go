@@ -22,7 +22,7 @@ Standardized, lightweight, reproducible multi-architecture (`linux/amd64`, `linu
 
 > **Why `/usr/local/bin`?** All preinstalled Go developer binaries (`golangci-lint`, `gopls`, `dlv`) live in `/usr/local/bin` rather than `/go/bin`, so mounting named volumes onto `/go` or `/go/pkg/mod` never shadows preinstalled tools.
 >
-> **Why no `gh` or `tea`?** Forge CLIs are intentionally kept out of language Dev Containers so platform API tokens stay isolated in the control plane (`workspace-mcp`) or external MCP servers.
+> **Why no `gh` or `tea`?** Forge CLIs are intentionally kept out of language Dev Containers so platform API tokens stay isolated in the control plane (`workspace-mcp`) or external MCP servers. Perform forge operations (such as creating pull requests or releases) on the host, via the GitHub Web UI, or through the control plane / external MCP server rather than inside the Dev Container.
 
 ## Image Tags & Mirror Pulls
 
@@ -95,9 +95,10 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ## Cutting a Release
 
-Create and publish a GitHub Release with a tag matching `go<major>.<minor>-v<semver>` (for example `go1.25-v0.1.0`), or trigger the `Release` workflow manually via `workflow_dispatch`:
+Create and publish a GitHub Release on the GitHub Web UI with a tag matching `go<major>.<minor>-v<semver>` (for example `go1.25-v0.1.0`), trigger the `Release` workflow manually via `workflow_dispatch`, or run `gh` on the host (not inside the Dev Container):
 
 ```bash
+# Run on the host (gh is intentionally not preinstalled in the Dev Container)
 gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 ```
 
@@ -120,7 +121,7 @@ gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 
 > **路径隔离说明**：所有预装 Go 工具均放置在 `/usr/local/bin` 而非 `/go/bin`，业务项目挂载 `/go` 或 `/go/pkg/mod` 命名卷时不会覆盖预装工具。
 >
-> **关于不包含 `gh` / `tea`**：本镜像定位为纯粹的本地开发/编译/测试沙箱，不包含代码托管平台 CLI，以便将平台 Token 与远端仓库操作统一收敛在控制面（`workspace-mcp`）或外部 MCP 中，保持更小的镜像体积与更清晰的安全边界。
+> **关于不包含 `gh` / `tea`**：本镜像定位为纯粹的本地开发/编译/测试沙箱，不包含代码托管平台 CLI，以便将平台 Token 与远端仓库操作统一收敛在控制面（`workspace-mcp`）或外部 MCP 中，保持更小的镜像体积与更清晰的安全边界。涉及 PR、Release 等托管平台操作请在宿主机、GitHub 网页端或控制面/外部 MCP 中执行。
 
 ### 镜像标签与镜像源拉取
 
@@ -193,8 +194,9 @@ docker volume rm -f smoke-modcache smoke-buildcache smoke-lintcache
 
 ### 发布新版本
 
-在 GitHub 仓库创建并发布标签格式为 `go<major>.<minor>-v<semver>`（如 `go1.25-v0.1.0`）的 Release，或通过 `workflow_dispatch` 手动触发 `Release` 工作流：
+在 GitHub 网页端创建并发布标签格式为 `go<major>.<minor>-v<semver>`（如 `go1.25-v0.1.0`）的 Release、通过 `workflow_dispatch` 手动触发 `Release` 工作流，或在宿主机使用 `gh` 执行（Dev Container 镜像内不含 `gh`）：
 
 ```bash
+# 在宿主机执行（Dev Container 镜像内故意不预装 gh）
 gh release create go1.25-v0.1.0 --title "go1.25-v0.1.0" --generate-notes
 ```
